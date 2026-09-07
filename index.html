@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#12181A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Corrida</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="css/styles.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+</head>
+<body>
+<div class="device">
+
+  <!-- ===================== ONBOARDING ===================== -->
+  <div class="view active" id="view-onboarding">
+    <p class="ob-eyebrow">Bem-vindo</p>
+    <h1 class="ob-title">Crie sua conta</h1>
+    <p class="ob-sub">Seus dados ficam salvos apenas neste celular/navegador — sem servidor, sem conta na nuvem.</p>
+    <div class="field">
+      <label>Seu nome</label>
+      <input type="text" id="ob-name" placeholder="Como devemos te chamar?">
+    </div>
+    <div class="field">
+      <label>Sua cidade</label>
+      <input type="text" id="ob-city" placeholder="Ex: São Paulo, SP">
+    </div>
+    <button class="btn-primary" id="ob-submit">Criar conta e começar</button>
+    <p class="gps-note">Vamos pedir acesso à sua localização pra centralizar o mapa e registrar suas rotas de corrida.</p>
+  </div>
+
+  <!-- ===================== HOME ===================== -->
+  <div class="view" id="view-home">
+    <div class="scroll">
+      <div class="topbar">
+        <div class="greet">
+          <div class="avatar" id="home-avatar">?</div>
+          <div class="greet-text"><p class="hi">Boa corrida,</p><p class="name" id="home-name">—</p></div>
+        </div>
+        <button class="icon-btn" id="btn-logout" title="Trocar de conta">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B8BFBB" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+        </button>
+      </div>
+
+      <div class="banner" id="reminder-banner" style="display:none;">
+        <p id="reminder-text"></p>
+        <div class="banner-actions" id="reminder-actions"></div>
+      </div>
+
+      <p class="section-title">Última corrida</p>
+      <div class="card" id="last-run-card">
+        <p class="card-title" id="lr-title">Nenhuma corrida ainda</p>
+        <div id="lr-map" class="mini-map"></div>
+        <div class="stat-row">
+          <div class="cell"><div class="v" id="lr-km">—</div><div class="l">Km</div></div>
+          <div class="cell"><div class="v" id="lr-time">—</div><div class="l">Tempo</div></div>
+          <div class="cell"><div class="v" id="lr-pace">—</div><div class="l">Pace /km</div></div>
+        </div>
+      </div>
+
+      <p class="section-title">Histórico</p>
+      <div id="history-list"></div>
+      <p class="empty" id="history-empty">Suas corridas registradas vão aparecer aqui.</p>
+    </div>
+  </div>
+
+  <!-- ===================== RECORD ===================== -->
+  <div class="view" id="view-record">
+    <div id="rec-map"></div>
+    <div class="rec-map-overlay"></div>
+    <header class="rec-top">
+      <div class="rec-left">
+        <button type="button" class="rec-back" id="rec-back" aria-label="Voltar">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+        <div class="rec-live" id="rec-live" hidden>
+          <span class="rec-dot blinking-rec"></span>
+          <span class="rec-rec-label">REC</span>
+        </div>
+      </div>
+      <div class="rec-title">LIVE TRACKING</div>
+      <div class="rec-gps" id="rec-gps">
+        <span class="material-symbols-outlined">satellite_alt</span>
+        <span id="rec-gps-label">GPS</span>
+      </div>
+    </header>
+    <div class="rec-panel">
+      <p class="rec-timer" id="rec-timer">00:00:00</p>
+      <div class="rec-stats">
+        <div class="rec-stat">
+          <span class="l">DIST (KM)</span>
+          <span class="v" id="rec-km">0.00</span>
+        </div>
+        <div class="rec-stat">
+          <span class="l">PACE /KM</span>
+          <span class="v" id="rec-pace">--:--</span>
+        </div>
+        <div class="rec-stat">
+          <span class="l">KCAL</span>
+          <span class="v" id="rec-kcal">0</span>
+        </div>
+      </div>
+      <button class="rec-btn start" id="rec-toggle">
+        <span class="material-symbols-outlined rec-btn-icon" id="rec-toggle-icon">play_circle</span>
+        <span id="rec-toggle-label">Iniciar sessão</span>
+      </button>
+      <p class="gps-note" id="rec-note">Toque em iniciar para ativar o GPS e começar o rastreamento.</p>
+    </div>
+  </div>
+
+  <!-- ===================== MAP ===================== -->
+  <div class="view" id="view-map">
+    <div class="topbar"><p class="card-title" style="padding:0;">Mapa de rotas</p></div>
+    <div id="full-map" style="flex:1;"></div>
+    <div class="map-legend" id="map-legend">Nenhuma rota registrada ainda. Suas corridas vão desenhar o mapa da sua cidade aqui.</div>
+  </div>
+
+  <!-- ===================== HISTORY (full) ===================== -->
+  <div class="view" id="view-history">
+    <div class="scroll">
+      <div class="topbar"><p class="card-title" style="padding:0;">Todas as corridas</p></div>
+      <div id="history-list-full"></div>
+      <p class="empty" id="history-empty-full">Nenhuma corrida registrada ainda.</p>
+    </div>
+  </div>
+
+  <!-- ===================== NAV ===================== -->
+  <div class="navbar" id="navbar" style="display:none;">
+    <button class="nav-item" data-view="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>
+      Início
+    </button>
+    <button class="nav-item" data-view="map">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3-6-3Z"/><path d="M9 3v15M15 6v15"/></svg>
+      Mapa
+    </button>
+    <button class="nav-record" id="nav-record" aria-label="Registrar corrida">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="8"/></svg>
+    </button>
+    <button class="nav-item" data-view="history">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/></svg>
+      Histórico
+    </button>
+    <button class="nav-item" data-view="home2">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+      Perfil
+    </button>
+  </div>
+
+</div>
+
+<script src="js/storage.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/onboarding.js"></script>
+<script src="js/reminder.js"></script>
+<script src="js/home.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/record.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
